@@ -84,21 +84,19 @@ internal static class NativeAssetManagerBuilder
         if (dotnetRoot != null)
         {
             var path = Path.Combine(dotnetRoot, exeName);
-            if (File.Exists(path) &&
-                (File.GetAttributes(path) & FileAttributes.Normal) != 0)
+            if (File.Exists(path))
             {
                 return path;
             }
         }
 
         var paths = Environment.GetEnvironmentVariable("PATH")
-            !.Split(":");
+            !.Split(Path.PathSeparator);
 
         foreach (var root in paths)
         {
             var path = Path.Combine(root, exeName);
-            if (File.Exists(path) &&
-                (File.GetAttributes(path) & FileAttributes.Normal) != 0)
+            if (File.Exists(path))
             {
                 return path;
             }
