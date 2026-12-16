@@ -66,7 +66,7 @@ internal sealed class PackagePublisher : Tool<PublishConfiguration, List<string>
         _sourceProviderCache = new CachingSourceProvider(_packageSourceProvider);
 
         var repository = _sourceProviderCache.CreateRepository(_theSource);
-        _updateResource = repository.GetResource<PackageUpdateResource>();
+        _updateResource = repository.GetResource<PackageUpdateResource>()!;
         _updateResource.Settings = new NullSettings();
     }
 
@@ -95,6 +95,7 @@ internal sealed class PackagePublisher : Tool<PublishConfiguration, List<string>
             }
 
             var successCount = 0;
+            var expectedPackageCount = 0;
 
             foreach (var package in packages)
             {
@@ -109,14 +110,16 @@ internal sealed class PackagePublisher : Tool<PublishConfiguration, List<string>
                     StdOut.Normal($"Publishing package '{package.Name}'..");
                 }
 
+                expectedPackageCount += 1;
+
                 _pushSucceeded = false;
                 _updateResource.Push(
                     packagePaths: [package.Path],
-                    symbolSource: null,
+                    symbolSource: null!,
                     timeoutInSecond: _config.TimeoutInSeconds,
                     disableBuffering: false,
                     getApiKey: _ => _config.NugetApiKey,
-                    getSymbolApiKey: null,
+                    getSymbolApiKey: null!,
                     noServiceEndpoint: false,
                     skipDuplicate: true,
                     symbolPackageUpdateResource: null,
@@ -149,7 +152,7 @@ internal sealed class PackagePublisher : Tool<PublishConfiguration, List<string>
             if (ConsoleConfig.IsNormal)
             {
                 StdOut.BlankLine();
-                var failedCount = packages.Length - successCount;
+                var failedCount = expectedPackageCount - successCount;
                 if (failedCount > 0)
                 {
                     StdOut.YellowLine($"Publish completed with {successCount} successful and {failedCount} failed packages.");
@@ -159,7 +162,7 @@ internal sealed class PackagePublisher : Tool<PublishConfiguration, List<string>
                 StdOut.GreenLine($"Published {successCount} packages successfully.");
             }
 
-            return successCount == packagePaths.Count
+            return successCount == expectedPackageCount
                 ? PublishStatus.Success
                 : PublishStatus.Failed;
         }
@@ -172,7 +175,7 @@ internal sealed class PackagePublisher : Tool<PublishConfiguration, List<string>
 
     private bool LogMessageFilter(LogLevel level, string message)
     {
-        //this is a really hacky way of detecting a successful push
+        //this is a really hacky way of detecting a successful push,
         //but it's all we have to work with.
 
         if (level == LogLevel.Information &&

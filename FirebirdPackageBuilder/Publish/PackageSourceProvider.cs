@@ -7,7 +7,6 @@ internal sealed class PackageSourceProvider : IPackageSourceProvider
 {
     private readonly List<PackageSource> _sources = [];
     private PackageSource? _activeSource;
-    private string? _defaultPushSource;
 
     public IEnumerable<PackageSource> LoadPackageSources() => _sources;
 
@@ -29,19 +28,13 @@ internal sealed class PackageSourceProvider : IPackageSourceProvider
     public void EnablePackageSource(string name)
     {
         var packageSource = GetPackageSourceBySource(name);
-        if (packageSource != null)
-        {
-            packageSource.IsEnabled = true;
-        }
+        packageSource?.IsEnabled = true;
     }
 
     public void DisablePackageSource(string name)
     {
         var packageSource = GetPackageSourceBySource(name);
-        if (packageSource != null)
-        {
-            packageSource.IsEnabled = false;
-        }
+        packageSource?.IsEnabled = false;
     }
 
     public void UpdatePackageSource(PackageSource source, bool updateCredentials, bool updateEnabled)
@@ -59,16 +52,21 @@ internal sealed class PackageSourceProvider : IPackageSourceProvider
         //no-op
     }
 
+    public void SaveAuditSources(IEnumerable<PackageSource> sources)
+    {
+        //no-op
+    }
+
     public bool IsPackageSourceEnabled(string name) => GetPackageSourceByName(name)?.IsEnabled ?? false;
 
     public void SaveActivePackageSource(PackageSource source)
     {
         _activeSource = source;
-        _defaultPushSource = source.Source;
+        DefaultPushSource = source.Source;
     }
 
     public string? ActivePackageSourceName => _activeSource?.Name;
-    public string? DefaultPushSource => _defaultPushSource;
+    public string? DefaultPushSource { get; private set; }
 
     //not used
     #pragma warning disable CS0067 // The event is never used

@@ -1,6 +1,6 @@
 ### Firebird Embedded Package Builder
 
-This tool is used to build the native asset `.nupkg` files for using FirebirdSQL as an embedded database.
+This tool is used to build the native asset `.nupkg` files for using FirebirdSQL as an embedded database. The tool itself runs on Linux only, and is designed for CI/CD environments.
 
 Packages are created for all three product versions of firebird: 3, 4, and 5. Version 6 will be added when it is officially released.
 

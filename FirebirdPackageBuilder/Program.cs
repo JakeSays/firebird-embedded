@@ -14,7 +14,7 @@ namespace Std.FirebirdEmbedded.Tools;
 
 internal static class Program
 {
-    static string Join<TEnum>(bool lowerCase = false, Func<TEnum, bool>? filter = null)
+    private static string Join<TEnum>(bool lowerCase = false, Func<TEnum, bool>? filter = null)
         where TEnum : struct, Enum
     {
         filter ??= _ => true;
@@ -60,7 +60,7 @@ internal static class Program
 
     public static void Main(string[] args)
     {
-        var app = new StdApplication(args.ToList(), "package-builder");
+        var app = new StdApplication([.. args], "package-builder");
 
         app.CommandLine
             .WithExitOnParseError()

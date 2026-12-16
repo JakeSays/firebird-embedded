@@ -9,7 +9,7 @@ internal class ToolConfiguration
     public string PackageOutputDirectory { get; }
     public string MetadataFilePath { get; }
 
-    public ToolConfiguration(
+    protected ToolConfiguration(
         string? repositoryRoot,
         string? packageDirectory,
         string? metadataFilePath)

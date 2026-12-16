@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using Octokit;
-using Octokit.Internal;
 using Std.FirebirdEmbedded.Tools.Build;
 
 
@@ -143,9 +142,9 @@ internal sealed partial class GithubReleaseManager : IDisposable
         }
     }
 
-    record ParseResult(ReleaseVersion Version, Architecture Arch, ContentType Type, Platform Platform);
+    private record ParseResult(ReleaseVersion Version, Architecture Arch, ContentType Type, Platform Platform);
 
-    static ParseResult? ParseFileName(ProductId fbVersion, ReleaseAsset asset)
+    private static ParseResult? ParseFileName(ProductId fbVersion, ReleaseAsset asset)
     {
         var match = fbVersion == ProductId.V5
             ? V5NameParser.Match(asset.Name.ToLower())
@@ -280,42 +279,5 @@ internal sealed partial class GithubReleaseManager : IDisposable
     public void Dispose()
     {
         _httpClient?.Dispose();
-    }
-}
-
-internal class OctokitStuff
-{
-    public static void Run()
-    {
-        try
-        {
-            var creds = new InMemoryCredentialStore(
-                new Credentials(
-                    ""));
-            var client = new GitHubClient(new ProductHeaderValue("FirebirdPackageBuilder"), creds);
-
-            var repo = client.Repository.Get("JakeSays", "testrepo").Result;
-            var branch = client.Repository.Branch.Get(repo.Id, repo.DefaultBranch).Result;
-
-            var commits = client.Repository.Commit.GetAll(repo.Id).Result;
-
-            var tree = client.Git.Tree.Get(repo.Id, repo.DefaultBranch).Result;
-            foreach (var item in tree.Tree)
-            {
-                Console.WriteLine($"item: {item.Type}, sha: {item.Sha}, path: {item.Path}");
-//                var sha = "2c68654407811a6631823e1de4d4b1f6af96e426";
-                if (item.Type == TreeType.Blob)
-                {
-                    // var commit = client.Git.Commit.Get(repo.Id, item.Sha)
-                    //     .Result;
-                }
-
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex);
-        }
-
     }
 }
